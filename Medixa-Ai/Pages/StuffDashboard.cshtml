@@ -1,0 +1,87 @@
+﻿@page
+@model Medixa_Ai.Pages.StuffDashboardModel
+<style>
+    body {
+        background: #f4f6f9;
+    }
+
+    .dashboard-card {
+        border: none;
+        border-radius: 18px;
+        padding: 20px;
+        color: white;
+        position: relative;
+        overflow: hidden;
+      
+        transition: all 0.3s ease;
+        box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    }
+
+        .dashboard-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+        }
+
+        .dashboard-card h5 {
+            font-weight: 500;
+            opacity: 0.9;
+        }
+
+        .dashboard-card h3 {
+            font-size: 34px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+    /* Gradients */
+    .bg-blue {
+        background: linear-gradient(135deg, #4facfe, #00f2fe);
+    }
+
+    .bg-green {
+        background: linear-gradient(135deg, #43e97b, #38f9d7);
+    }
+
+    .bg-yellow {
+        background: linear-gradient(135deg, #f6d365, #fda085);
+    }
+
+    .bg-red {
+        background: linear-gradient(135deg, #ff6a6a, #ff3d77);
+    }
+</style>
+
+<h2 class="mb-4">Staff Dashboard</h2>
+
+<div class="row g-3">
+
+    <div class="col-md-3">
+        <div class="dashboard-card bg-blue">
+            <h5>Total Patients</h5>
+            <h3>120</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="dashboard-card bg-green">
+            <h5>Total Tests</h5>
+            <h3>75</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="dashboard-card bg-yellow">
+            <h5>Pending</h5>
+            <h3>20</h3>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="dashboard-card bg-red">
+            <h5>Completed</h5>
+            <h3>55</h3>
+        </div>
+    </div>
+
+</div>
+</div>
