@@ -1,0 +1,807 @@
+@page
+@model Medixa_Ai.Pages.ResultsModel
+@{
+    ViewData["Title"] = "Results";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+<style>
+    body {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        font-family: 'Segoe UI', sans-serif;
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+    }
+
+    /* Main Layout */
+    .main-container {
+        display: flex;
+        height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+        width: 250px;
+        background: linear-gradient(180deg, #2c3e50 0%, #34495e 100%);
+        padding: 20px 0;
+        box-shadow: 4px 0 20px rgba(0,0,0,0.3);
+    }
+
+    .sidebar-menu {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .sidebar-menu li {
+        padding: 15px 25px;
+        color: rgba(255,255,255,0.8);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .sidebar-menu li::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 100%;
+        width: 4px;
+        background: linear-gradient(45deg, #4facfe 0%, #00f2fe 100%);
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+    }
+
+    .sidebar-menu li:hover {
+        background: rgba(255,255,255,0.1);
+        color: white;
+        transform: translateX(5px);
+    }
+
+    .sidebar-menu li:hover::before {
+        transform: translateX(0);
+    }
+
+    .sidebar-menu li.active {
+        background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+        color: white;
+    }
+
+    .sidebar-menu i {
+        width: 25px;
+        margin-right: 10px;
+    }
+
+    /* Content Area */
+    .content-area {
+        flex: 1;
+        padding: 30px;
+        overflow-y: auto;
+        background: rgba(255,255,255,0.95);
+        margin: 20px;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    }
+
+    .page-header {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        color: white;
+        padding: 30px;
+        border-radius: 15px;
+        margin-bottom: 30px;
+        text-align: center;
+        box-shadow: 0 8px 32px rgba(79, 172, 254, 0.3);
+    }
+
+    .page-header h1 {
+        font-size: 2.5rem;
+        font-weight: bold;
+        margin-bottom: 10px;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .page-header p {
+        font-size: 1.1rem;
+        opacity: 0.9;
+    }
+
+    /* Results Stats */
+    .results-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    .stat-card {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        color: white;
+        padding: 25px;
+        border-radius: 15px;
+        text-align: center;
+        box-shadow: 0 8px 25px rgba(79, 172, 254, 0.3);
+        transition: transform 0.3s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+
+    .stat-label {
+        font-size: 1rem;
+        opacity: 0.9;
+    }
+
+    /* Search Section */
+    .search-section {
+        background: white;
+        padding: 25px;
+        border-radius: 15px;
+        margin-bottom: 30px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+
+    .search-input {
+        width: 100%;
+        padding: 15px 20px;
+        border: 2px solid #e1e8ed;
+        border-radius: 30px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .search-input:focus {
+        outline: none;
+        border-color: #4facfe;
+        box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+    }
+
+    .filter-row {
+        display: flex;
+        gap: 15px;
+        margin-top: 15px;
+        flex-wrap: wrap;
+    }
+
+    .filter-select {
+        padding: 10px 15px;
+        border: 2px solid #e1e8ed;
+        border-radius: 25px;
+        font-size: 0.9rem;
+        background: white;
+    }
+
+    .filter-btn {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 25px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: all 0.3s ease;
+    }
+
+    .filter-btn:hover {
+        transform: scale(1.05);
+        box-shadow: 0 5px 15px rgba(79, 172, 254, 0.4);
+    }
+
+    /* Results Cards */
+    .results-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 25px;
+        margin-bottom: 30px;
+    }
+
+    .result-card {
+        background: white;
+        border-radius: 15px;
+        padding: 25px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .result-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 5px;
+        background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+    }
+
+    .result-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+        border-color: #4facfe;
+    }
+
+    .result-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .patient-info {
+        flex: 1;
+    }
+
+    .patient-name {
+        font-size: 1.2rem;
+        font-weight: bold;
+        color: #2c3e50;
+        margin-bottom: 5px;
+    }
+
+    .test-date {
+        color: #7f8c8d;
+        font-size: 0.9rem;
+    }
+
+    .result-status {
+        padding: 8px 15px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: bold;
+        text-transform: uppercase;
+    }
+
+    .status-ready {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .status-pending {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .status-critical {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .result-content {
+        margin-bottom: 20px;
+    }
+
+    .test-type {
+        font-size: 1.1rem;
+        font-weight: bold;
+        color: #2c3e50;
+        margin-bottom: 10px;
+    }
+
+    .result-summary {
+        color: #7f8c8d;
+        line-height: 1.6;
+        margin-bottom: 15px;
+    }
+
+    .result-values {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 10px;
+        margin-bottom: 15px;
+    }
+
+    .value-item {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 8px;
+        font-size: 0.9rem;
+    }
+
+    .value-name {
+        color: #7f8c8d;
+    }
+
+    .value-result {
+        font-weight: bold;
+        color: #2c3e50;
+    }
+
+    .value-normal {
+        color: #27ae60;
+    }
+
+    .value-abnormal {
+        color: #e74c3c;
+    }
+
+    .result-actions {
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+    }
+
+    .action-btn {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        color: white;
+        border: none;
+        padding: 8px 15px;
+        border-radius: 20px;
+        cursor: pointer;
+        font-size: 0.85rem;
+        transition: all 0.3s ease;
+    }
+
+    .action-btn:hover {
+        transform: scale(1.05);
+        box-shadow: 0 5px 15px rgba(79, 172, 254, 0.4);
+    }
+
+    .action-btn.secondary {
+        background: #6c757d;
+    }
+
+    /* Detailed Results Modal */
+    .modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.5);
+        z-index: 1000;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .modal-content {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        max-width: 800px;
+        max-height: 80vh;
+        overflow-y: auto;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #e1e8ed;
+    }
+
+    .modal-title {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #2c3e50;
+    }
+
+    .modal-close {
+        background: none;
+        border: none;
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: #7f8c8d;
+    }
+
+    .modal-body {
+        line-height: 1.6;
+    }
+
+    .result-section {
+        margin-bottom: 25px;
+    }
+
+    .result-section h3 {
+        color: #2c3e50;
+        margin-bottom: 15px;
+        font-size: 1.2rem;
+    }
+
+    .result-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 15px;
+    }
+
+    .result-table th,
+    .result-table td {
+        padding: 10px;
+        text-align: left;
+        border-bottom: 1px solid #e1e8ed;
+    }
+
+    .result-table th {
+        background: #f8f9fa;
+        font-weight: bold;
+        color: #2c3e50;
+    }
+
+    /* Media queries temporarily removed */
+</style>
+
+<!-- Main Container -->
+<div class="main-container">
+    <!-- Left Sidebar -->
+    <div class="sidebar">
+        <ul class="sidebar-menu">
+            <li>
+                <i class="fas fa-tachometer-alt"></i> <a href="/StuffDashboard" style="color: inherit; text-decoration: none;">Dashboard</a>
+            </li>
+            <li>
+                <i class="fas fa-vial"></i> <a href="/Tests" style="color: inherit; text-decoration: none;">Tests</a>
+            </li>
+            <li>
+                <i class="fas fa-clipboard-list"></i> <a href="/Orders" style="color: inherit; text-decoration: none;">Orders</a>
+            </li>
+            <li class="active">
+                <i class="fas fa-file-medical"></i> <a href="/Results" style="color: inherit; text-decoration: none;">Results</a>
+            </li>
+            <li>
+                <i class="fas fa-chart-line"></i> <a href="/Analytics" style="color: inherit; text-decoration: none;">Analytics</a>
+            </li>
+            <li>
+                <i class="fas fa-calendar"></i> <a href="/Appointment" style="color: inherit; text-decoration: none;">Appointment</a>
+            </li>
+            <li>
+                <i class="fas fa-credit-card"></i> <a href="/Payment" style="color: inherit; text-decoration: none;">Payment</a>
+            </li>
+            <li>
+                <i class="fas fa-cog"></i> <a href="/Settings" style="color: inherit; text-decoration: none;">Settings</a>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Content Area -->
+    <div class="content-area">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1><i class="fas fa-file-medical"></i> Test Results</h1>
+            <p>View and manage patient test results</p>
+        </div>
+
+        <!-- Results Stats -->
+        <div class="results-stats">
+            <div class="stat-card">
+                <div class="stat-number">234</div>
+                <div class="stat-label">Total Results</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">156</div>
+                <div class="stat-label">Ready</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">45</div>
+                <div class="stat-label">Pending</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">12</div>
+                <div class="stat-label">Critical</div>
+            </div>
+        </div>
+
+        <!-- Search Section -->
+        <div class="search-section">
+            <input type="text" class="search-input" placeholder="Search results by patient name or test type...">
+            <div class="filter-row">
+                <select class="filter-select">
+                    <option>All Status</option>
+                    <option>Ready</option>
+                    <option>Pending</option>
+                    <option>Critical</option>
+                </select>
+                <select class="filter-select">
+                    <option>All Test Types</option>
+                    <option>Blood Test</option>
+                    <option>X-Ray</option>
+                    <option>MRI</option>
+                    <option>Cardiac Panel</option>
+                </select>
+                <select class="filter-select">
+                    <option>All Dates</option>
+                    <option>Today</option>
+                    <option>This Week</option>
+                    <option>This Month</option>
+                </select>
+                <button class="filter-btn">
+                    <i class="fas fa-filter"></i> Apply Filters
+                </button>
+            </div>
+        </div>
+
+        <!-- Results Grid -->
+        <div class="results-grid">
+            <div class="result-card">
+                <div class="result-header">
+                    <div class="patient-info">
+                        <div class="patient-name">Ahmed Mohamed</div>
+                        <div class="test-date">January 15, 2024</div>
+                    </div>
+                    <span class="result-status status-ready">Ready</span>
+                </div>
+                <div class="result-content">
+                    <div class="test-type">Complete Blood Count</div>
+                    <div class="result-summary">
+                        All blood parameters are within normal ranges. Patient shows good overall health.
+                    </div>
+                    <div class="result-values">
+                        <div class="value-item">
+                            <span class="value-name">Hemoglobin</span>
+                            <span class="value-result value-normal">14.5 g/dL</span>
+                        </div>
+                        <div class="value-item">
+                            <span class="value-name">White Blood Cells</span>
+                            <span class="value-result value-normal">7.2 K/uL</span>
+                        </div>
+                        <div class="value-item">
+                            <span class="value-name">Platelets</span>
+                            <span class="value-result value-normal">250 K/uL</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="result-actions">
+                    <button class="action-btn secondary" onclick="downloadResult('ORD-001')">
+                        <i class="fas fa-download"></i> Download
+                    </button>
+                    <button class="action-btn" onclick="viewDetails('ORD-001')">
+                        <i class="fas fa-eye"></i> View Details
+                    </button>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <div class="result-header">
+                    <div class="patient-info">
+                        <div class="patient-name">Mona Ali</div>
+                        <div class="test-date">January 15, 2024</div>
+                    </div>
+                    <span class="result-status status-pending">Pending</span>
+                </div>
+                <div class="result-content">
+                    <div class="test-type">X-Ray Chest</div>
+                    <div class="result-summary">
+                        Results are being processed by our radiology team. Expected to be ready within 24 hours.
+                    </div>
+                    <div class="result-values">
+                        <div class="value-item">
+                            <span class="value-name">Status</span>
+                            <span class="value-result">Processing</span>
+                        </div>
+                        <div class="value-item">
+                            <span class="value-name">Expected Time</span>
+                            <span class="value-result">2-4 hours</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="result-actions">
+                    <button class="action-btn" onclick="viewDetails('ORD-002')">
+                        <i class="fas fa-clock"></i> Check Status
+                    </button>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <div class="result-header">
+                    <div class="patient-info">
+                        <div class="patient-name">Sara Hassan</div>
+                        <div class="test-date">January 14, 2024</div>
+                    </div>
+                    <span class="result-status status-critical">Critical</span>
+                </div>
+                <div class="result-content">
+                    <div class="test-type">Cardiac Panel</div>
+                    <div class="result-summary">
+                        Elevated troponin levels detected. Immediate medical attention recommended.
+                    </div>
+                    <div class="result-values">
+                        <div class="value-item">
+                            <span class="value-name">Troponin I</span>
+                            <span class="value-result value-abnormal">0.8 ng/mL</span>
+                        </div>
+                        <div class="value-item">
+                            <span class="value-name">CK-MB</span>
+                            <span class="value-result value-abnormal">25 ng/mL</span>
+                        </div>
+                        <div class="value-item">
+                            <span class="value-name">BNP</span>
+                            <span class="value-result value-normal">45 pg/mL</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="result-actions">
+                    <button class="action-btn secondary" onclick="downloadResult('ORD-003')">
+                        <i class="fas fa-download"></i> Download
+                    </button>
+                    <button class="action-btn" onclick="viewDetails('ORD-003')">
+                        <i class="fas fa-exclamation-triangle"></i> Critical Details
+                    </button>
+                </div>
+            </div>
+
+            <div class="result-card">
+                <div class="result-header">
+                    <div class="patient-info">
+                        <div class="patient-name">Omar Khaled</div>
+                        <div class="test-date">January 14, 2024</div>
+                    </div>
+                    <span class="result-status status-ready">Ready</span>
+                </div>
+                <div class="result-content">
+                    <div class="test-type">MRI Brain</div>
+                    <div class="result-summary">
+                        No abnormalities detected. Brain structures appear normal with no signs of pathology.
+                    </div>
+                    <div class="result-values">
+                        <div class="value-item">
+                            <span class="value-name">Brain Parenchyma</span>
+                            <span class="value-result value-normal">Normal</span>
+                        </div>
+                        <div class="value-item">
+                            <span class="value-name">Ventricles</span>
+                            <span class="value-result value-normal">Normal size</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="result-actions">
+                    <button class="action-btn secondary" onclick="downloadResult('ORD-004')">
+                        <i class="fas fa-download"></i> Download
+                    </button>
+                    <button class="action-btn" onclick="viewDetails('ORD-004')">
+                        <i class="fas fa-eye"></i> View Details
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Results Modal -->
+<div class="modal-overlay" id="resultsModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 class="modal-title">Detailed Test Results</h2>
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody">
+            <!-- Content will be dynamically loaded -->
+        </div>
+    </div>
+</div>
+
+<script>
+    // Add interactivity for sidebar menu
+    document.querySelectorAll('.sidebar-menu li').forEach(item => {
+        item.addEventListener('click', function() {
+            document.querySelectorAll('.sidebar-menu li').forEach(li => li.classList.remove('active'));
+            this.classList.add('active');
+        });
+    });
+
+    // Search functionality
+    document.querySelector('.search-input').addEventListener('input', function(e) {
+        const searchTerm = e.target.value.toLowerCase();
+        const resultCards = document.querySelectorAll('.result-card');
+        
+        resultCards.forEach(card => {
+            const patientName = card.querySelector('.patient-name').textContent.toLowerCase();
+            const testType = card.querySelector('.test-type').textContent.toLowerCase();
+            
+            if (patientName.includes(searchTerm) || testType.includes(searchTerm)) {
+                card.style.display = 'block';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    });
+
+    // Filter functionality
+    document.querySelectorAll('.filter-select').forEach(select => {
+        select.addEventListener('change', function() {
+            console.log('Filter changed:', this.value);
+            // Filter logic would be implemented here
+        });
+    });
+
+    // Filter button
+    document.querySelector('.filter-btn').addEventListener('click', function() {
+        alert('Advanced filters would be applied here');
+    });
+
+    // View details function
+    function viewDetails(resultId) {
+        const modal = document.getElementById('resultsModal');
+        const modalBody = document.getElementById('modalBody');
+        
+        // Simulate loading detailed results
+        modalBody.innerHTML = `
+            <div class="result-section">
+                <h3>Patient Information</h3>
+                <p><strong>Name:</strong> Ahmed Mohamed</p>
+                <p><strong>Age:</strong> 35 years</p>
+                <p><strong>Gender:</strong> Male</p>
+                <p><strong>Test Date:</strong> January 15, 2024</p>
+            </div>
+            
+            <div class="result-section">
+                <h3>Complete Blood Count Results</h3>
+                <table class="result-table">
+                    <thead>
+                        <tr>
+                            <th>Parameter</th>
+                            <th>Result</th>
+                            <th>Normal Range</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Hemoglobin</td>
+                            <td>14.5 g/dL</td>
+                            <td>13.5-17.5 g/dL</td>
+                            <td><span style="color: #27ae60;">Normal</span></td>
+                        </tr>
+                        <tr>
+                            <td>Hematocrit</td>
+                            <td>43%</td>
+                            <td>41-50%</td>
+                            <td><span style="color: #27ae60;">Normal</span></td>
+                        </tr>
+                        <tr>
+                            <td>WBC Count</td>
+                            <td>7.2 K/uL</td>
+                            <td>4.5-11.0 K/uL</td>
+                            <td><span style="color: #27ae60;">Normal</span></td>
+                        </tr>
+                        <tr>
+                            <td>Platelets</td>
+                            <td>250 K/uL</td>
+                            <td>150-450 K/uL</td>
+                            <td><span style="color: #27ae60;">Normal</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="result-section">
+                <h3>Doctor's Comments</h3>
+                <p>All blood parameters are within normal ranges. The patient shows good overall health with no signs of anemia, infection, or bleeding disorders. No further action required at this time.</p>
+                <p><strong>Recommendation:</strong> Routine follow-up in 6 months.</p>
+            </div>
+        `;
+        
+        modal.style.display = 'flex';
+    }
+
+    // Download result function
+    function downloadResult(resultId) {
+        alert(`Downloading result ${resultId} - PDF download would be implemented here`);
+    }
+
+    // Close modal function
+    function closeModal() {
+        document.getElementById('resultsModal').style.display = 'none';
+    }
+
+    // Close modal when clicking outside
+    document.getElementById('resultsModal').addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeModal();
+        }
+    });
+</script>

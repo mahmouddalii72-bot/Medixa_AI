@@ -1,0 +1,882 @@
+@page
+@model Medixa_Ai.Pages.AppointmentModel
+@{
+    ViewData["Title"] = "Appointment";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+<style>
+    body {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        font-family: 'Segoe UI', sans-serif;
+        margin: 0;
+        padding: 0;
+        min-height: 100vh;
+    }
+
+    /* Main Layout */
+    .main-container {
+        display: flex;
+        height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+        width: 250px;
+        background: linear-gradient(180deg, #2c3e50 0%, #34495e 100%);
+        padding: 20px 0;
+        box-shadow: 4px 0 20px rgba(0,0,0,0.3);
+    }
+
+    .sidebar-menu {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .sidebar-menu li {
+        padding: 15px 25px;
+        color: rgba(255,255,255,0.8);
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .sidebar-menu li::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 100%;
+        width: 4px;
+        background: linear-gradient(45deg, #f093fb 0%, #f5576c 100%);
+        transform: translateX(-100%);
+        transition: transform 0.3s ease;
+    }
+
+    .sidebar-menu li:hover {
+        background: rgba(255,255,255,0.1);
+        color: white;
+        transform: translateX(5px);
+    }
+
+    .sidebar-menu li:hover::before {
+        transform: translateX(0);
+    }
+
+    .sidebar-menu li.active {
+        background: linear-gradient(90deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+    }
+
+    .sidebar-menu i {
+        width: 25px;
+        margin-right: 10px;
+    }
+
+    /* Content Area */
+    .content-area {
+        flex: 1;
+        padding: 30px;
+        overflow-y: auto;
+        background: rgba(255,255,255,0.95);
+        margin: 20px;
+        border-radius: 20px;
+        box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    }
+
+    .page-header {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+        padding: 30px;
+        border-radius: 15px;
+        margin-bottom: 30px;
+        text-align: center;
+        box-shadow: 0 8px 32px rgba(240, 147, 251, 0.3);
+    }
+
+    .page-header h1 {
+        font-size: 2.5rem;
+        font-weight: bold;
+        margin-bottom: 10px;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+
+    .page-header p {
+        font-size: 1.1rem;
+        opacity: 0.9;
+    }
+
+    /* Appointment Stats */
+    .appointment-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    .stat-card {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+        padding: 25px;
+        border-radius: 15px;
+        text-align: center;
+        box-shadow: 0 8px 25px rgba(240, 147, 251, 0.3);
+        transition: transform 0.3s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+    }
+
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+
+    .stat-label {
+        font-size: 1rem;
+        opacity: 0.9;
+    }
+
+    /* Appointment Form */
+    .appointment-form {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        margin-bottom: 30px;
+    }
+
+    .form-title {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #2c3e50;
+        margin-bottom: 25px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .form-title i {
+        color: #f093fb;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin-bottom: 20px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .form-label {
+        font-weight: bold;
+        color: #2c3e50;
+        margin-bottom: 8px;
+        font-size: 0.9rem;
+    }
+
+    .form-input, .form-select {
+        padding: 12px 15px;
+        border: 2px solid #e1e8ed;
+        border-radius: 10px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-input:focus, .form-select:focus {
+        outline: none;
+        border-color: #f093fb;
+        box-shadow: 0 0 0 3px rgba(240, 147, 251, 0.1);
+    }
+
+    .form-textarea {
+        padding: 12px 15px;
+        border: 2px solid #e1e8ed;
+        border-radius: 10px;
+        font-size: 1rem;
+        resize: vertical;
+        min-height: 100px;
+        transition: all 0.3s ease;
+    }
+
+    .form-textarea:focus {
+        outline: none;
+        border-color: #f093fb;
+        box-shadow: 0 0 0 3px rgba(240, 147, 251, 0.1);
+    }
+
+    /* Calendar Section */
+    .calendar-section {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        margin-bottom: 30px;
+    }
+
+    .calendar-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+    }
+
+    .calendar-title {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #2c3e50;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .calendar-title i {
+        color: #f093fb;
+    }
+
+    .calendar-nav {
+        display: flex;
+        gap: 10px;
+    }
+
+    .calendar-btn {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+        border: none;
+        padding: 8px 15px;
+        border-radius: 20px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .calendar-btn:hover {
+        transform: scale(1.05);
+        box-shadow: 0 5px 15px rgba(240, 147, 251, 0.4);
+    }
+
+    .calendar-grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    .calendar-day-header {
+        text-align: center;
+        font-weight: bold;
+        color: #7f8c8d;
+        padding: 10px;
+        font-size: 0.9rem;
+    }
+
+    .calendar-day {
+        aspect-ratio: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+        background: #f8f9fa;
+    }
+
+    .calendar-day:hover {
+        background: #e8eaf6;
+        transform: scale(1.05);
+    }
+
+    .calendar-day.today {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+        font-weight: bold;
+    }
+
+    .calendar-day.has-appointment {
+        background: #e8f5e8;
+        border: 2px solid #4caf50;
+    }
+
+    .calendar-day.selected {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+        font-weight: bold;
+    }
+
+    .appointment-dot {
+        position: absolute;
+        bottom: 5px;
+        width: 6px;
+        height: 6px;
+        background: #f5576c;
+        border-radius: 50%;
+    }
+
+    /* Time Slots */
+    .time-slots {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .time-slot {
+        padding: 10px;
+        text-align: center;
+        border: 2px solid #e1e8ed;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        background: white;
+    }
+
+    .time-slot:hover {
+        border-color: #f093fb;
+        background: #f8f9fa;
+    }
+
+    .time-slot.selected {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+        border-color: transparent;
+    }
+
+    .time-slot.disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        background: #f8f9fa;
+    }
+
+    /* Appointments List */
+    .appointments-list {
+        background: white;
+        border-radius: 15px;
+        padding: 30px;
+        box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+    }
+
+    .list-title {
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #2c3e50;
+        margin-bottom: 25px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .list-title i {
+        color: #f093fb;
+    }
+
+    .appointment-item {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 20px;
+        margin-bottom: 15px;
+        border-left: 4px solid #f093fb;
+        transition: all 0.3s ease;
+    }
+
+    .appointment-item:hover {
+        transform: translateX(5px);
+        box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+    }
+
+    .appointment-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+
+    .appointment-patient {
+        font-size: 1.1rem;
+        font-weight: bold;
+        color: #2c3e50;
+    }
+
+    .appointment-status {
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: bold;
+        text-transform: uppercase;
+    }
+
+    .status-confirmed {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .status-pending {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .status-cancelled {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .appointment-details {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 10px;
+        margin-bottom: 15px;
+    }
+
+    .appointment-detail {
+        font-size: 0.9rem;
+        color: #7f8c8d;
+    }
+
+    .appointment-actions {
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+    }
+
+    .action-btn {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+        border: none;
+        padding: 8px 15px;
+        border-radius: 20px;
+        cursor: pointer;
+        font-size: 0.85rem;
+        transition: all 0.3s ease;
+    }
+
+    .action-btn:hover {
+        transform: scale(1.05);
+        box-shadow: 0 5px 15px rgba(240, 147, 251, 0.4);
+    }
+
+    .action-btn.secondary {
+        background: #6c757d;
+    }
+
+    .action-btn.danger {
+        background: #dc3545;
+    }
+
+    /* Submit Button */
+    .submit-btn {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        color: white;
+        border: none;
+        padding: 15px 30px;
+        border-radius: 25px;
+        font-size: 1.1rem;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        width: 100%;
+        margin-top: 20px;
+    }
+
+    .submit-btn:hover {
+        transform: scale(1.02);
+        box-shadow: 0 5px 20px rgba(240, 147, 251, 0.4);
+    }
+
+    /* Media queries temporarily removed */
+</style>
+
+<!-- Main Container -->
+<div class="main-container">
+    <!-- Left Sidebar -->
+    <div class="sidebar">
+        <ul class="sidebar-menu">
+            <li>
+                <i class="fas fa-tachometer-alt"></i> <a href="/StuffDashboard" style="color: inherit; text-decoration: none;">Dashboard</a>
+            </li>
+            <li>
+                <i class="fas fa-vial"></i> <a href="/Tests" style="color: inherit; text-decoration: none;">Tests</a>
+            </li>
+            <li>
+                <i class="fas fa-clipboard-list"></i> <a href="/Orders" style="color: inherit; text-decoration: none;">Orders</a>
+            </li>
+            <li>
+                <i class="fas fa-file-medical"></i> <a href="/Results" style="color: inherit; text-decoration: none;">Results</a>
+            </li>
+            <li>
+                <i class="fas fa-chart-line"></i> <a href="/Analytics" style="color: inherit; text-decoration: none;">Analytics</a>
+            </li>
+            <li class="active">
+                <i class="fas fa-calendar"></i> <a href="/Appointment" style="color: inherit; text-decoration: none;">Appointment</a>
+            </li>
+            <li>
+                <i class="fas fa-credit-card"></i> <a href="/Payment" style="color: inherit; text-decoration: none;">Payment</a>
+            </li>
+            <li>
+                <i class="fas fa-cog"></i> <a href="/Settings" style="color: inherit; text-decoration: none;">Settings</a>
+            </li>
+        </ul>
+    </div>
+
+    <!-- Content Area -->
+    <div class="content-area">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1><i class="fas fa-calendar"></i> Appointment Management</h1>
+            <p>Schedule and manage patient appointments</p>
+        </div>
+
+        <!-- Appointment Stats -->
+        <div class="appointment-stats">
+            <div class="stat-card">
+                <div class="stat-number">45</div>
+                <div class="stat-label">Today's Appointments</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">23</div>
+                <div class="stat-label">Pending</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">156</div>
+                <div class="stat-label">This Week</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">892</div>
+                <div class="stat-label">This Month</div>
+            </div>
+        </div>
+
+        <!-- Appointment Form -->
+        <div class="appointment-form">
+            <h2 class="form-title">
+                <i class="fas fa-plus-circle"></i> Schedule New Appointment
+            </h2>
+            <form id="appointmentForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Patient Name *</label>
+                        <input type="text" class="form-input" placeholder="Enter patient name" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Phone Number *</label>
+                        <input type="tel" class="form-input" placeholder="Enter phone number" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email Address</label>
+                        <input type="email" class="form-input" placeholder="Enter email address">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Test Type *</label>
+                        <select class="form-select" required>
+                            <option value="">Select test type</option>
+                            <option value="blood">Blood Test</option>
+                            <option value="xray">X-Ray</option>
+                            <option value="mri">MRI Scan</option>
+                            <option value="ct">CT Scan</option>
+                            <option value="ultrasound">Ultrasound</option>
+                            <option value="cardiac">Cardiac Panel</option>
+                            <option value="genetic">Genetic Testing</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Doctor</label>
+                        <select class="form-select">
+                            <option value="">Select doctor (optional)</option>
+                            <option value="dr1">Dr. Ahmed Mohamed</option>
+                            <option value="dr2">Dr. Sara Hassan</option>
+                            <option value="dr3">Dr. Omar Khaled</option>
+                            <option value="dr4">Dr. Mona Ali</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Appointment Type</label>
+                        <select class="form-select">
+                            <option value="new">New Patient</option>
+                            <option value="followup">Follow-up</option>
+                            <option value="urgent">Urgent</option>
+                            <option value="consultation">Consultation</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Notes / Special Requirements</label>
+                    <textarea class="form-textarea" placeholder="Enter any special requirements or notes..."></textarea>
+                </div>
+                <button type="submit" class="submit-btn">
+                    <i class="fas fa-calendar-check"></i> Schedule Appointment
+                </button>
+            </form>
+        </div>
+
+        <!-- Calendar Section -->
+        <div class="calendar-section">
+            <div class="calendar-header">
+                <h2 class="calendar-title">
+                    <i class="fas fa-calendar-alt"></i> Select Date & Time
+                </h2>
+                <div class="calendar-nav">
+                    <button class="calendar-btn" onclick="previousMonth()">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <button class="calendar-btn" onclick="currentMonth()">Today</button>
+                    <button class="calendar-btn" onclick="nextMonth()">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="calendar-grid">
+                <div class="calendar-day-header">Sun</div>
+                <div class="calendar-day-header">Mon</div>
+                <div class="calendar-day-header">Tue</div>
+                <div class="calendar-day-header">Wed</div>
+                <div class="calendar-day-header">Thu</div>
+                <div class="calendar-day-header">Fri</div>
+                <div class="calendar-day-header">Sat</div>
+                
+                <!-- Calendar days (example for January 2024) -->
+                <div class="calendar-day"></div>
+                <div class="calendar-day">1</div>
+                <div class="calendar-day">2</div>
+                <div class="calendar-day">3</div>
+                <div class="calendar-day">4</div>
+                <div class="calendar-day">5</div>
+                <div class="calendar-day">6</div>
+                <div class="calendar-day">7</div>
+                <div class="calendar-day">8</div>
+                <div class="calendar-day">9</div>
+                <div class="calendar-day">10</div>
+                <div class="calendar-day">11</div>
+                <div class="calendar-day">12</div>
+                <div class="calendar-day">13</div>
+                <div class="calendar-day">14</div>
+                <div class="calendar-day today">15</div>
+                <div class="calendar-day">16</div>
+                <div class="calendar-day">17</div>
+                <div class="calendar-day has-appointment">18</div>
+                <div class="calendar-day">19</div>
+                <div class="calendar-day">20</div>
+                <div class="calendar-day">21</div>
+                <div class="calendar-day">22</div>
+                <div class="calendar-day">23</div>
+                <div class="calendar-day">24</div>
+                <div class="calendar-day">25</div>
+                <div class="calendar-day">26</div>
+                <div class="calendar-day">27</div>
+                <div class="calendar-day">28</div>
+                <div class="calendar-day">29</div>
+                <div class="calendar-day">30</div>
+                <div class="calendar-day">31</div>
+            </div>
+            
+            <h3 style="margin-top: 30px; margin-bottom: 15px; color: #2c3e50;">Available Time Slots</h3>
+            <div class="time-slots">
+                <div class="time-slot">9:00 AM</div>
+                <div class="time-slot">9:30 AM</div>
+                <div class="time-slot">10:00 AM</div>
+                <div class="time-slot">10:30 AM</div>
+                <div class="time-slot">11:00 AM</div>
+                <div class="time-slot">11:30 AM</div>
+                <div class="time-slot disabled">12:00 PM</div>
+                <div class="time-slot disabled">12:30 PM</div>
+                <div class="time-slot">1:00 PM</div>
+                <div class="time-slot">1:30 PM</div>
+                <div class="time-slot">2:00 PM</div>
+                <div class="time-slot">2:30 PM</div>
+                <div class="time-slot">3:00 PM</div>
+                <div class="time-slot">3:30 PM</div>
+                <div class="time-slot">4:00 PM</div>
+                <div class="time-slot">4:30 PM</div>
+            </div>
+        </div>
+
+        <!-- Appointments List -->
+        <div class="appointments-list">
+            <h2 class="list-title">
+                <i class="fas fa-list"></i> Today's Appointments
+            </h2>
+            
+            <div class="appointment-item">
+                <div class="appointment-header">
+                    <div class="appointment-patient">Ahmed Mohamed</div>
+                    <span class="appointment-status status-confirmed">Confirmed</span>
+                </div>
+                <div class="appointment-details">
+                    <div class="appointment-detail"><i class="fas fa-clock"></i> 9:00 AM - 9:30 AM</div>
+                    <div class="appointment-detail"><i class="fas fa-vial"></i> Blood Test</div>
+                    <div class="appointment-detail"><i class="fas fa-user-md"></i> Dr. Ahmed Mohamed</div>
+                    <div class="appointment-detail"><i class="fas fa-phone"></i> 01234567890</div>
+                </div>
+                <div class="appointment-actions">
+                    <button class="action-btn secondary">
+                        <i class="fas fa-edit"></i> Edit
+                    </button>
+                    <button class="action-btn">
+                        <i class="fas fa-check"></i> Check-in
+                    </button>
+                    <button class="action-btn danger">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                </div>
+            </div>
+            
+            <div class="appointment-item">
+                <div class="appointment-header">
+                    <div class="appointment-patient">Mona Ali</div>
+                    <span class="appointment-status status-pending">Pending</span>
+                </div>
+                <div class="appointment-details">
+                    <div class="appointment-detail"><i class="fas fa-clock"></i> 10:00 AM - 10:30 AM</div>
+                    <div class="appointment-detail"><i class="fas fa-x-ray"></i> X-Ray</div>
+                    <div class="appointment-detail"><i class="fas fa-user-md"></i> Dr. Sara Hassan</div>
+                    <div class="appointment-detail"><i class="fas fa-phone"></i> 01234567891</div>
+                </div>
+                <div class="appointment-actions">
+                    <button class="action-btn secondary">
+                        <i class="fas fa-edit"></i> Edit
+                    </button>
+                    <button class="action-btn">
+                        <i class="fas fa-check"></i> Confirm
+                    </button>
+                    <button class="action-btn danger">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                </div>
+            </div>
+            
+            <div class="appointment-item">
+                <div class="appointment-header">
+                    <div class="appointment-patient">Sara Hassan</div>
+                    <span class="appointment-status status-confirmed">Confirmed</span>
+                </div>
+                <div class="appointment-details">
+                    <div class="appointment-detail"><i class="fas fa-clock"></i> 11:00 AM - 12:00 PM</div>
+                    <div class="appointment-detail"><i class="fas fa-brain"></i> MRI Scan</div>
+                    <div class="appointment-detail"><i class="fas fa-user-md"></i> Dr. Omar Khaled</div>
+                    <div class="appointment-detail"><i class="fas fa-phone"></i> 01234567892</div>
+                </div>
+                <div class="appointment-actions">
+                    <button class="action-btn secondary">
+                        <i class="fas fa-edit"></i> Edit
+                    </button>
+                    <button class="action-btn">
+                        <i class="fas fa-check"></i> Check-in
+                    </button>
+                    <button class="action-btn danger">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Add interactivity for sidebar menu
+    document.querySelectorAll('.sidebar-menu li').forEach(item => {
+        item.addEventListener('click', function() {
+            document.querySelectorAll('.sidebar-menu li').forEach(li => li.classList.remove('active'));
+            this.classList.add('active');
+        });
+    });
+
+    // Calendar functionality
+    let selectedDate = null;
+    let selectedTime = null;
+
+    // Calendar day selection
+    document.querySelectorAll('.calendar-day').forEach(day => {
+        day.addEventListener('click', function() {
+            if (this.textContent) {
+                document.querySelectorAll('.calendar-day').forEach(d => d.classList.remove('selected'));
+                this.classList.add('selected');
+                selectedDate = this.textContent;
+                console.log('Selected date:', selectedDate);
+            }
+        });
+    });
+
+    // Time slot selection
+    document.querySelectorAll('.time-slot:not(.disabled)').forEach(slot => {
+        slot.addEventListener('click', function() {
+            document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
+            this.classList.add('selected');
+            selectedTime = this.textContent;
+            console.log('Selected time:', selectedTime);
+        });
+    });
+
+    // Form submission
+    document.getElementById('appointmentForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        if (!selectedDate || !selectedTime) {
+            alert('Please select both date and time for the appointment');
+            return;
+        }
+        
+        const formData = new FormData(this);
+        const appointmentData = {
+            patientName: formData.get('patientName') || document.querySelector('input[placeholder="Enter patient name"]').value,
+            phone: formData.get('phone') || document.querySelector('input[placeholder="Enter phone number"]').value,
+            email: formData.get('email') || document.querySelector('input[placeholder="Enter email address"]').value,
+            testType: document.querySelector('.form-select').value,
+            doctor: document.querySelectorAll('.form-select')[1].value,
+            appointmentType: document.querySelectorAll('.form-select')[2].value,
+            notes: document.querySelector('.form-textarea').value,
+            date: selectedDate,
+            time: selectedTime
+        };
+        
+        console.log('Appointment data:', appointmentData);
+        alert('Appointment scheduled successfully! Confirmation would be sent to the patient.');
+        
+        // Reset form
+        this.reset();
+        selectedDate = null;
+        selectedTime = null;
+        document.querySelectorAll('.calendar-day').forEach(d => d.classList.remove('selected'));
+        document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('selected'));
+    });
+
+    // Calendar navigation
+    function previousMonth() {
+        console.log('Previous month - would update calendar');
+    }
+
+    function currentMonth() {
+        console.log('Current month - would reset to today');
+    }
+
+    function nextMonth() {
+        console.log('Next month - would update calendar');
+    }
+
+    // Appointment action buttons
+    document.querySelectorAll('.action-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const action = this.textContent.trim();
+            const patientName = this.closest('.appointment-item').querySelector('.appointment-patient').textContent;
+            
+            if (action.includes('Edit')) {
+                alert(`Editing appointment for ${patientName} - edit form would open here`);
+            } else if (action.includes('Confirm')) {
+                alert(`Confirming appointment for ${patientName} - status would be updated`);
+            } else if (action.includes('Check-in')) {
+                alert(`Checking in ${patientName} - check-in process would start`);
+            } else if (action.includes('Cancel')) {
+                if (confirm(`Are you sure you want to cancel the appointment for ${patientName}?`)) {
+                    alert(`Appointment for ${patientName} cancelled - would be removed from list`);
+                }
+            }
+        });
+    });
+</script>
